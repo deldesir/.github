@@ -26,7 +26,6 @@ with the threads that wait on the account:
   weeks after its issue or pull request closed, and comes back if the thread needs the account again;
 - an item set to Done by hand while its thread is still open counts as dismissed and is left alone.
 
-It reads a classic token with the `project` scope from the `PROJECT_TOKEN` secret and does nothing
-while the secret is missing. "Run workflow" on the Actions tab runs it by hand, with a longer look-back
+"Run workflow" on the Actions tab runs it by hand, with a longer look-back
 or as a dry run. The logic is in `scripts/project_inbox.py`; `python3 -m unittest discover -s tests`
 runs its tests.
