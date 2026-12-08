@@ -3,6 +3,7 @@ description: "Upkeep, such as clean-up, dependencies, documentation or settings"
 labels: [chore]
 type: Task
 projects: ["deldesir/2"]
+assignees: [deldesir]
 body:
   - type: textarea
     id: what

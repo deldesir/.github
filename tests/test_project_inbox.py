@@ -69,6 +69,13 @@ class OptionId(unittest.TestCase):
         self.assertEqual(pi.option_id(self.OPTIONS, "Review request"), "3")
         self.assertEqual(pi.option_id(self.OPTIONS, "high"), "4")
 
+    def test_todo_is_found_by_name(self):
+        options = [{"id": "7", "name": "📝 Todo"}, *self.OPTIONS]
+        self.assertEqual(pi.option_id(options, pi.NEW_STATUS), "7")
+
+    def test_todo_falls_back_to_new(self):
+        self.assertEqual(pi.option_id(self.OPTIONS, pi.NEW_STATUS), "1")
+
     def test_unknown_option_is_an_error(self):
         with self.assertRaises(KeyError):
             pi.option_id(self.OPTIONS, "Urgent")
@@ -77,7 +84,7 @@ class OptionId(unittest.TestCase):
 class PlanItem(unittest.TestCase):
     def test_new_item_gets_kind_status_and_priority(self):
         steps = pi.plan_item({"archived": False}, pi.REVIEW, "High")
-        self.assertEqual(steps, [("set", "Kind", pi.REVIEW), ("set", "Status", "New"),
+        self.assertEqual(steps, [("set", "Kind", pi.REVIEW), ("set", "Status", "Todo"),
                                  ("set", "Priority", "High")])
 
     def test_values_set_by_hand_are_kept(self):
