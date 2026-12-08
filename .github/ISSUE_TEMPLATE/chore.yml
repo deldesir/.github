@@ -1,0 +1,25 @@
+name: Chore
+description: "Upkeep, such as clean-up, dependencies, documentation or settings"
+labels: [chore]
+type: Task
+projects: ["deldesir/2"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The outcome wanted, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it is for.
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      value: "- [ ] "
+    validations:
+      required: true

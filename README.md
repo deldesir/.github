@@ -3,6 +3,17 @@
 Default issue and pull request templates for the repositories of this account that have none of their
 own.
 
+## Issue forms
+
+New issues start from one of three forms in `.github/ISSUE_TEMPLATE/`:
+
+- **Bug** (label `bug`, type Bug): "What happens" and "What should happen" are required.
+- **Task** (label `enhancement`, type Feature): "What" and "Done when" are required.
+- **Chore** (label `chore`, type Task): the same fields, for upkeep such as dependencies or settings.
+
+Blank issues are turned off on the web, and each form adds the new issue to the account's project
+board (`deldesir/2`) when the person opening it can write to the board.
+
 ## Project inbox
 
 `.github/workflows/project-inbox.yml` runs every hour and keeps the account's project board up to date
