@@ -1,0 +1,28 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+type: Bug
+projects: ["deldesir/2"]
+body:
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: what-should-happen
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      value: "1. "
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Version, commit or kind of machine. No private hosts or addresses.
