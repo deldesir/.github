@@ -3,6 +3,7 @@ description: Something does not work as it should
 labels: [bug]
 type: Bug
 projects: ["deldesir/2"]
+assignees: [deldesir]
 body:
   - type: textarea
     id: what-happens

@@ -3,6 +3,7 @@ description: Something to add or change
 labels: [enhancement]
 type: Feature
 projects: ["deldesir/2"]
+assignees: [deldesir]
 body:
   - type: textarea
     id: what

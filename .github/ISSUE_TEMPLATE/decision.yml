@@ -1,0 +1,29 @@
+name: Decision
+description: A choice to make before work can start
+labels: [needs-decision]
+type: Task
+projects: ["deldesir/2"]
+assignees: [deldesir]
+body:
+  - type: textarea
+    id: choice
+    attributes:
+      label: The choice
+      description: What has to be decided, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with what it brings and what it costs.
+      value: "1. "
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      value: "- [ ] The choice is recorded here and the follow-up issues are opened."
+    validations:
+      required: true

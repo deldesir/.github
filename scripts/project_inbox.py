@@ -11,7 +11,7 @@ Run hourly by .github/workflows/project-inbox.yml. For the account named in OWNE
 - brings an archived item back when its thread needs the account again;
 - archives any item whose issue or pull request closed more than ARCHIVE_DAYS ago.
 
-A new item gets Status "New" and a default Priority. Values set by hand are kept. An item set to
+A new item gets Status "Todo" (or "New" on a board that still uses it) and a default Priority. Values set by hand are kept. An item set to
 Done by hand while its thread is still open counts as dismissed and is left alone.
 
 Environment:
@@ -71,11 +71,16 @@ def waits_on(thread, owner):
     return thread.get("state") == "OPEN" and who is not None and who.lower() != owner.lower()
 
 
+NEW_STATUS = "Todo"
+
+
 def option_id(options, word):
     """Id of the single-select option whose name ends with word (names may start with an emoji)."""
     for o in options:
         if o["name"].strip().lower().endswith(word.lower()):
             return o["id"]
+    if word == NEW_STATUS:
+        return option_id(options, "New")
     raise KeyError(f"no option ending with {word!r} in {[o['name'] for o in options]}")
 
 
@@ -94,7 +99,7 @@ def plan_item(item, kind, priority):
     if not item.get("kind"):
         steps.append(("set", "Kind", kind))
     if not status:
-        steps.append(("set", "Status", "New"))
+        steps.append(("set", "Status", NEW_STATUS))
     if not item.get("priority"):
         steps.append(("set", "Priority", priority))
     return steps
