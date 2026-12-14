@@ -22,8 +22,11 @@ with the threads that wait on the account:
 - an open pull request that requests the account's review is added with Kind "Review request";
 - an open issue or pull request in another account's repository where the account takes part and
   someone else spoke last is added with Kind "Mention or reply";
-- an item is archived once the account has answered, once its review is no longer requested, or two
-  weeks after its issue or pull request closed, and comes back if the thread needs the account again;
+- an item is archived once the account has answered (for a review request, once the review is no
+  longer requested and the account has answered), or two weeks after its issue or pull request
+  closed, and comes back if the thread needs the account again;
+- each run searches the thread activity of the last 72 hours, more than the time between two runs,
+  which GitHub starts only a few times a day;
 - an item set to Done by hand while its thread is still open counts as dismissed and is left alone.
 
 "Run workflow" on the Actions tab runs it by hand, with a longer look-back

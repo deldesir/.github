@@ -112,6 +112,50 @@ class ClosedLongAgo(unittest.TestCase):
         self.assertTrue(pi.closed_long_ago({"closedAt": "2026-11-20T00:00:00Z"}, self.NOW, 14))
 
 
+class ShouldArchive(unittest.TestCase):
+    NOW = dt.datetime(2026, 12, 14, tzinfo=dt.timezone.utc)
+
+    def thread(self, **kw):
+        t = thread("alice", **kw)
+        t.update(id="T1", closedAt=None)
+        return t
+
+    def archive(self, kind, t, keep=(), requested=()):
+        return pi.should_archive(kind, t, set(keep), set(requested), "owner", self.NOW, 14)
+
+    def test_review_given_then_answered_by_others_stays(self):
+        t = self.thread(reviews=[("2026-12-08T20:00:00Z", person("owner"))],
+                        comments=[("2026-12-11T23:00:00Z", person("bob"))])
+        self.assertFalse(self.archive(pi.REVIEW, t))
+
+    def test_review_given_with_the_last_word_is_archived(self):
+        t = self.thread(reviews=[("2026-12-08T20:00:00Z", person("owner"))])
+        self.assertTrue(self.archive(pi.REVIEW, t))
+
+    def test_review_still_requested_stays(self):
+        self.assertFalse(self.archive(pi.REVIEW, self.thread(), requested={"T1"}))
+
+    def test_mention_follows_the_last_word(self):
+        self.assertFalse(self.archive(pi.MENTION, self.thread(
+            comments=[("2026-12-10T00:00:00Z", person("bob"))])))
+        self.assertTrue(self.archive(pi.MENTION, self.thread(
+            comments=[("2026-12-10T00:00:00Z", person("owner"))])))
+
+    def test_found_in_this_run_stays(self):
+        t = self.thread(comments=[("2026-12-10T00:00:00Z", person("owner"))])
+        self.assertFalse(self.archive(pi.MENTION, t, keep={"T1"}))
+
+    def test_own_items_stay_while_open(self):
+        self.assertFalse(self.archive("Own issue", self.thread()))
+
+    def test_closed_past_the_limit_is_archived_whatever_the_kind(self):
+        t = self.thread(state="CLOSED")
+        t["closedAt"] = "2026-11-20T00:00:00Z"
+        self.assertTrue(self.archive("Own issue", t))
+        t["closedAt"] = "2026-12-10T00:00:00Z"
+        self.assertFalse(self.archive(pi.REVIEW, t))
+
+
 class NoToken(unittest.TestCase):
     def test_exits_cleanly_without_a_token(self):
         import os

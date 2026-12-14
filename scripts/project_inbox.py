@@ -7,7 +7,8 @@ Run hourly by .github/workflows/project-inbox.yml. For the account named in OWNE
 - adds each open issue or pull request in other accounts' repositories where the account takes part
   and the latest comment or review comes from someone else (Kind "Mention or reply");
 - archives a "Mention or reply" item once the latest word is the account's own, and a
-  "Review request" item once the review is no longer requested while the pull request is open;
+  "Review request" item once the review is no longer requested and the latest word is the
+  account's own, while the pull request is open;
 - brings an archived item back when its thread needs the account again;
 - archives any item whose issue or pull request closed more than ARCHIVE_DAYS ago.
 
@@ -18,7 +19,7 @@ Environment:
   GH_TOKEN        a classic token with the project scope (the PROJECT_TOKEN secret)
   OWNER           the account whose board it is
   PROJECT_NUMBER  the board's number in the account's projects
-  LOOKBACK_HOURS  how far back thread activity is searched (default 6)
+  LOOKBACK_HOURS  how far back thread activity is searched (default 72)
   ARCHIVE_DAYS    days after closing before an item is archived (default 14)
   DRY_RUN         "1" prints what would change and changes nothing
 """
@@ -103,6 +104,23 @@ def plan_item(item, kind, priority):
     if not item.get("priority"):
         steps.append(("set", "Priority", priority))
     return steps
+
+
+def should_archive(kind, content, keep, requested, owner, now, days):
+    """True when a board item no longer needs the owner.
+
+    keep: ids of the threads found waiting on the owner in this run; requested: ids of the pull
+    requests that still request the owner's review.
+    """
+    if closed_long_ago(content, now, days):
+        return True
+    if content.get("state") != "OPEN" or content["id"] in keep:
+        return False
+    if kind == REVIEW:
+        return content["id"] not in requested and not waits_on(content, owner)
+    if kind == MENTION:
+        return not waits_on(content, owner)
+    return False
 
 
 def closed_long_ago(content, now, days):
@@ -220,7 +238,7 @@ def main():
         return 0
     owner = os.environ["OWNER"]
     board = Board(token, owner, int(os.environ["PROJECT_NUMBER"]), os.environ.get("DRY_RUN") == "1")
-    hours = float(os.environ.get("LOOKBACK_HOURS") or 6)
+    hours = float(os.environ.get("LOOKBACK_HOURS") or 72)
     days = float(os.environ.get("ARCHIVE_DAYS") or 14)
     now = dt.datetime.now(dt.timezone.utc)
     since = (now - dt.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -249,14 +267,7 @@ def main():
         content = item.get("content") or {}
         if item["isArchived"] or not content.get("id"):
             continue
-        kind = name_of(item["kind"])
-        if closed_long_ago(content, now, days):
-            board.apply(item["id"], [("archive",)], content["url"])
-        elif content.get("state") != "OPEN" or content["id"] in wanted:
-            continue
-        elif kind == REVIEW and content["id"] not in review_ids:
-            board.apply(item["id"], [("archive",)], content["url"])
-        elif kind == MENTION and not waits_on(content, owner):
+        if should_archive(name_of(item["kind"]), content, wanted, review_ids, owner, now, days):
             board.apply(item["id"], [("archive",)], content["url"])
 
     print(f"{board.changes} change(s){' planned (dry run)' if board.dry else ''}")
